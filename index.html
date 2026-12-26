@@ -321,7 +321,7 @@ $("#start").addEventListener("click",()=>{
 });
 $("#openLetter").addEventListener("click",()=>{$("#sealed").classList.add("hidden");$("#openedLetter").classList.remove("hidden");});
 $("#reset").addEventListener("click",()=>{
- try{["sa_started","sa_expanded","sa_progress","sa_lockAt","sa_lockDone","sa_phase2_state","sa_phase2_complete"].forEach(k=>localStorage.removeItem(k));}catch(_){}
+ try{["sa_started","sa_expanded","sa_progress","sa_lockAt","sa_lockDone","sa_phase2_state","sa_phase2_complete","sa_exam_state_v1","sa_exam_complete_v1"].forEach(k=>localStorage.removeItem(k));}catch(_){}
  location.reload();
 });
 let endingStarted=false;
@@ -434,7 +434,7 @@ build();render();
 // This matters when the site is updated after the player has already solved question 10.
 if(started&&progress>=10){
   // Phase 2 takes over unfinished runs; completed Phase 2 runs use the original ending.
-  try{if(localStorage.getItem("sa_phase2_complete")==="1")finishArchive();}catch(_){}
+  try{if(localStorage.getItem("sa_phase2_complete")==="1" && localStorage.getItem("sa_exam_complete_v1")==="1")finishArchive();}catch(_){}
 }else if(started&&waiting()){
   playSequence();
 }else if(started&&lockHit()){
@@ -442,5 +442,6 @@ if(started&&progress>=10){
 }
 </script>
 <script src="phase2.js"></script>
+<script src="phase3.js"></script>
 </body>
 </html>

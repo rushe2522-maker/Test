@@ -217,13 +217,14 @@
     state.route=null;save();
     try{localStorage.setItem(completeKey,"1");}catch(_){}
     hide();
-    if(typeof originalFinish==="function") originalFinish();
+    if(typeof window.startPhase3==="function") window.startPhase3(originalFinish);
+    else if(typeof originalFinish==="function") originalFinish();
     else { $("#final")?.classList.remove("hidden"); }
   }
   // Replace the original completion hook: the old ending now waits until a route is complete.
   window.finishArchive = startHijack;
   // Reset the phase-two progress along with the original reset button.
-  $("#reset")?.addEventListener("click",()=>{try{localStorage.removeItem(stateKey);localStorage.removeItem(completeKey);}catch(_){}});
+  $("#reset")?.addEventListener("click",()=>{try{localStorage.removeItem(stateKey);localStorage.removeItem(completeKey);localStorage.removeItem("sa_exam_state_v1");localStorage.removeItem("sa_exam_complete_v1");}catch(_){}});
   // If the original page already restored question 10 before this extension loaded,
   // suppress the old recovery overlay and show the new branch instead.
   if($("#recovery") && !$("#recovery").classList.contains("hidden")){

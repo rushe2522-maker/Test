@@ -1,8 +1,9 @@
-SELF / ARCHIVE — COMPLETE WEBSITE PACKAGE (v3)
+SELF / ARCHIVE — COMPLETE WEBSITE PACKAGE (v4 — Phases 3 & 4 added)
 
 CONTENTS
 - index.html: original website with Phase 2 loader and reset/completion fixes.
-- phase2.js: second-stage hijack, Path A music quiz (updated), Path B written answer, score screen.
+- phase2.js: second-stage hijack, Path A music quiz, Path B written answer, score screen.
+- phase3.js: randomized Phases 3 and 4, question bank, and mini-game interruptions.
 - audio/: full-length tracks for Path A (randomized 12 s segments) + Path B track.
 
 CHANGES IN THIS VERSION
@@ -20,7 +21,16 @@ DEPLOY TO NETLIFY
 FLOW
 - The original 10 puzzles and soft-lock sequence are preserved.
 - After the original tenth puzzle, the new hijack offers Path A or Path B.
-- Both paths lead to the original recovery screen and final letter.
+- Both paths now lead to Phases 3 and 4 before the original recovery screen and final letter.
+
+PHASES 3 & 4
+- 20 randomized text-only discography questions per run (10 in each phase), selected from a 34-question bank.
+- Questions are grouped across five challenge categories per phase.
+- 2–4 unique mini-game interruptions are selected per run.
+- Run progress and the selected questions are saved in localStorage; refresh resumes the current question or mini-game.
+- Reset clears Phase 3/4 state as well as the earlier phases.
+- No live recordings or live-version questions are used.
+- The original final letter remains unchanged: “Something is waiting upstairs.”
 
 Path A track order:
   01 He’ll Use Me for His Needle Show
