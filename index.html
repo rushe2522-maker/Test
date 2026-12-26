@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0720">
+<title>SELF / ARCHIVE</title>
+<meta name="claude:search" content="A fan-made identity-and-memory puzzle game inspired by the SELF-iSH album art. Solve five riddle and cipher fragments, then the archive reveals five more. Psychedelic neon colors on deep indigo, ending with a birthday letter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0720;--panel:#120d30;--paper:#f6f1e6;--ink:#f6f1e6;--muted:#9a93c0;--line:#352c68;
+  --c1:#ff2e93;--c2:#00e5ff;--c3:#ffd600;--c4:#6dff5a;--c5:#ff7a1a;--c6:#a066ff;
+  --rainbow:linear-gradient(90deg,var(--c1),var(--c5),var(--c3),var(--c4),var(--c2),var(--c6),var(--c1));
+  --mono:"DM Mono","Courier New",monospace;--sans:"Space Grotesk",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:inherit}
+html{min-height:100%;scroll-padding-top:90px}
+body{min-height:100%;margin:0;color:var(--ink);font:400 17px/1.6 var(--sans);
+  background:radial-gradient(circle at 12% 8%,rgba(255,46,147,.22),transparent 38%),
+  radial-gradient(circle at 92% 30%,rgba(0,229,255,.16),transparent 40%),
+  radial-gradient(circle at 20% 90%,rgba(160,102,255,.2),transparent 45%),var(--bg);background-attachment:fixed}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c3);outline-offset:4px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(10,7,32,.88);backdrop-filter:blur(14px);border-bottom:2px solid transparent;border-image:var(--rainbow) 1}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:rgba(10,7,32,.95);z-index:11}
+.topbar-inner{width:min(920px,100%);min-height:58px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand,.status,.eyebrow,.counter,.small-label{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.brand span{color:var(--c1)}
+.status{color:var(--muted);text-align:right}
+main{width:min(760px,100%);margin:auto;padding:0 22px 80px}
+.hero{min-height:min(760px,calc(100svh - 58px));display:flex;flex-direction:column;justify-content:center;padding:72px 0;position:relative}
+.eyebrow{color:var(--c2)}
+.hero h1{margin:20px 0;font-size:clamp(4rem,16vw,8.6rem);font-weight:700;line-height:.8;letter-spacing:-.09em;text-transform:uppercase}
+.hero h1 span{display:block;background:var(--rainbow);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 6s linear infinite}
+@keyframes slide{to{background-position:200% 0}}
+.hero-copy{max-width:44ch;color:#cfc9ee}
+.hero-note{margin-top:20px;color:var(--muted);font:12px/1.8 var(--mono);letter-spacing:.04em}
+.btn{min-height:48px;margin-top:20px;padding:12px 20px;border:1px solid var(--accent,var(--c1));background:var(--accent,var(--c1));color:#10082a;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.secondary{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.secondary:hover{border-color:var(--accent,var(--c2));color:var(--accent,var(--c2))}
+.question{--accent:var(--c1);padding:44px 0 52px;border-top:1px solid var(--line);scroll-margin-top:82px;animation:enter .4s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.question-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:6px}
+.question h2{margin:0;font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.05;letter-spacing:-.06em;color:var(--accent)}
+.counter{color:var(--muted)}
+.prompt{margin:0 0 20px;color:var(--muted)}
+.artifact{position:relative;overflow:hidden;margin:22px 0 24px;padding:clamp(20px,6vw,34px);border:1px solid var(--accent);background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 46%),var(--panel);box-shadow:8px 8px 0 color-mix(in srgb,var(--accent) 35%,transparent);font:14px/1.9 var(--mono);white-space:pre-line;overflow-wrap:anywhere}
+.artifact::before{position:absolute;top:0;right:0;padding:5px 8px;background:var(--accent);color:#10082a;content:"RECOVERED";font:9px var(--mono);letter-spacing:.12em}
+.ask{display:block;margin-bottom:10px}
+.answer-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.answer-row input{flex:1 1 220px;width:100%;max-width:390px;min-height:48px;padding:8px 3px;border:0;border-bottom:2px solid var(--muted);border-radius:0;background:transparent;color:var(--ink);font:16px var(--mono)}
+.answer-row input:focus{border-bottom-color:var(--accent)}
+.answer-row .btn{margin-top:8px}
+.feedback{min-height:28px;margin-top:10px;color:var(--muted);font-size:14px}
+.feedback.bad{color:var(--c1)}
+.hint{margin-top:12px;color:var(--c3);font-size:14px}
+.question.done .artifact{opacity:.6}
+.question.done .answer-row,.question.done .feedback,.question.done .hint,.question.done .ask{display:none}
+.restored{display:none;margin-top:16px;color:var(--accent);font:11px var(--mono);letter-spacing:.2em}
+.question.done .restored{display:block}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.final{padding:70px 0 20px;border-top:1px solid var(--line);text-align:center}
+.final h2{margin:0 0 12px;font-size:clamp(3rem,13vw,6rem);line-height:.9;letter-spacing:-.08em;text-transform:uppercase;background:var(--rainbow);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 5s linear infinite}
+.final p{color:var(--muted)}
+.letter{max-width:560px;margin:28px auto 0;padding:clamp(24px,7vw,48px);border:1px solid #55515c;background:var(--paper);color:#151416;box-shadow:9px 9px 0 var(--c1),18px 18px 0 var(--c2);text-align:left}
+.letter .small-label{margin:0 0 30px;color:#655f68}
+.letter .message{margin:0;font-size:clamp(1.7rem,7vw,2.5rem);line-height:1.35;text-align:center}
+.sealed{max-width:400px;margin:30px auto 0;padding:32px 22px;border:1px solid var(--c6);background:var(--panel)}
+.sealed p{margin:0}.sealed .envelope{margin:14px 0;font-size:2.6rem}
+footer{padding:12px 20px 40px;color:var(--muted);text-align:center;font:11px/1.8 var(--mono)}
+footer button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;text-decoration:underline}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#recovery{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:#050505;color:#e9f5ff}
+#recovery .sys-label{font:500 11px/1.5 var(--mono);letter-spacing:.2em;color:#00e5ff}
+#recovery h2{margin:0;font:700 clamp(2rem,9vw,3.8rem)/1 var(--mono);letter-spacing:-.07em}
+#recovery p{margin:0;color:#9ba8b8;font:12px/1.9 var(--mono);letter-spacing:.08em}
+#recovery .progress-line{width:min(260px,75vw);height:2px;margin-top:18px;background:linear-gradient(90deg,#00e5ff,#6dff5a);animation:recoverline 1.8s ease-out both;transform-origin:left}
+@keyframes recoverline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:rgba(6,3,15,.95);overflow:hidden;animation:jolt 2.5s infinite}
+#lock::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 4px)}
+#lockTitle{position:relative;margin:0;font-size:clamp(2.6rem,13vw,5.5rem);line-height:.9;text-transform:uppercase;letter-spacing:-.07em;color:var(--c3);text-shadow:3px 0 var(--c1),-3px 0 var(--c2)}
+#lockTitle::before,#lockTitle::after{content:attr(data-text);position:absolute;inset:0;text-shadow:none;mix-blend-mode:screen}
+#lockTitle::before{color:var(--c1);animation:gl1 1.6s infinite steps(1)}
+#lockTitle::after{color:var(--c2);animation:gl2 1.3s infinite steps(1)}
+#lock p{max-width:30ch;min-height:3.4em;margin:16px 0 6px;color:#cfc9ee;font:14px/1.7 var(--mono)}
+#lockCount{color:var(--c4)}
+#lockBtn{position:absolute;margin:0;transform:translate(-50%,-50%);--accent:var(--c3);z-index:2;transition:left .1s,top .1s}
+#seq{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:radial-gradient(circle at 50% 40%,#1c1048,#06030f 70%)}
+#seq .ring{position:absolute;width:min(80vw,520px);aspect-ratio:1;border:2px dashed var(--c2);border-radius:50%;opacity:.35;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#seqLines{position:relative;display:flex;flex-direction:column;gap:14px;min-height:260px;justify-content:center}
+#seq{animation:jolt 3.5s infinite}
+#seq::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 4px)}
+#seq::before{content:"";position:absolute;left:0;right:0;height:14%;pointer-events:none;background:linear-gradient(transparent,rgba(0,229,255,.12),transparent);animation:bar 4s linear infinite}
+@keyframes bar{from{top:-15%}to{top:110%}}
+@keyframes jolt{0%,90%,100%{transform:none;filter:none}91%{transform:translate(-7px,2px) skewX(4deg);filter:hue-rotate(80deg)}93%{transform:translate(6px,-2px) skewX(-3deg);filter:hue-rotate(-60deg)}95%{transform:translate(-2px,0);filter:none}}
+@keyframes gl1{0%,100%{clip-path:inset(0 0 100% 0);transform:translate(0)}10%{clip-path:inset(10% 0 60% 0);transform:translate(-5px,1px)}30%{clip-path:inset(55% 0 20% 0);transform:translate(6px,-1px)}50%{clip-path:inset(30% 0 45% 0);transform:translate(-3px,0)}70%{clip-path:inset(75% 0 5% 0);transform:translate(5px,1px)}90%{clip-path:inset(5% 0 85% 0);transform:translate(-6px,0)}}
+@keyframes gl2{0%,100%{clip-path:inset(100% 0 0 0);transform:translate(0)}15%{clip-path:inset(60% 0 25% 0);transform:translate(6px,0)}35%{clip-path:inset(15% 0 70% 0);transform:translate(-5px,1px)}55%{clip-path:inset(80% 0 5% 0);transform:translate(4px,-1px)}75%{clip-path:inset(40% 0 40% 0);transform:translate(-6px,0)}}
+@keyframes jolt2{0%{transform:none}20%{transform:translate(-8px,3px) skewX(5deg);filter:hue-rotate(120deg) saturate(2)}40%{transform:translate(7px,-2px);filter:hue-rotate(-90deg)}60%{transform:translate(-4px,1px) skewX(-4deg);filter:saturate(3)}80%{transform:translate(3px,0);filter:hue-rotate(60deg)}100%{transform:none;filter:none}}
+body.glitching main,body.glitching .topbar{animation:jolt2 .9s steps(3) 1}
+#seqLines p{position:relative;margin:0;opacity:0;transform:translateY(10px);animation:enter .8s ease forwards;font-weight:700;letter-spacing:-.04em;font-size:clamp(1.3rem,6vw,2.4rem);line-height:1.15;text-shadow:2px 0 var(--c1),-2px 0 var(--c2)}
+#seqLines p::before,#seqLines p::after{content:attr(data-text);position:absolute;inset:0;text-shadow:none;mix-blend-mode:screen}
+#seqLines p::before{color:var(--c1);animation:gl1 2.2s infinite steps(1)}
+#seqLines p::after{color:var(--c2);animation:gl2 1.9s infinite steps(1)}
+#seqLines p.big{font-size:clamp(2rem,10vw,4rem);text-transform:uppercase}
+#seq .btn{position:relative;--accent:var(--c3)}
+@media(max-width:480px){.topbar-inner{padding-inline:15px}main{padding-inline:18px}.hero{min-height:78svh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand">SELF<span>-</span>ARCHIVE</div>
+  <div class="status" id="status" aria-live="polite"></div>
+</div></header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="eyebrow">A fan-made puzzle experience</div>
+    <h1>Who are<br><span>you?</span></h1>
+    <p class="hero-copy">A record of a person, assembled from what remains. Names, memories, impressions. Some of it is yours.</p>
+    <p class="hero-note">FIVE FRAGMENTS. ONE INTERRUPTED RECORD.<br>TAKE WHAT YOU NEED. LEAVE THE REST.</p>
+    <div>
+      <button class="btn" id="start">Begin recovery</button>
+      <button class="btn secondary" id="enableAlerts" type="button">Enable system alerts</button>
+      <p class="hero-note" id="alertStatus" aria-live="polite">OPTIONAL // ALLOWS THE ARCHIVE TO SEND ONE FINAL ALERT</p>
+    </div>
+  </section>
+
+  <div id="questions"></div>
+
+  <section class="final hidden" id="final">
+    <div class="sealed" id="sealed">
+      <p class="small-label">PERSONAL CORRESPONDENCE</p>
+      <p class="envelope" aria-hidden="true">✉</p>
+      <p>A letter left for you.</p>
+      <button class="btn" id="openLetter">Open the letter</button>
+    </div>
+    <div class="letter hidden" id="openedLetter">
+      <p class="small-label">A NOTE FROM THE ARCHIVIST</p>
+      <p class="message">Something is waiting upstairs.</p>
+    </div>
+  </section>
+</main>
+
+<footer><button id="reset">Erase this run and start over</button></footer>
+
+<div id="seq" class="hidden" role="dialog" aria-live="polite">
+  <div class="ring" aria-hidden="true"></div>
+  <div id="seqLines"></div>
+  <button class="btn hidden" id="seqGo">Continue</button>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="recovery" class="hidden" role="status" aria-live="polite">
+  <div class="sys-label">SYSTEM RECOVERY // 10 OF 10</div>
+  <h2>ARCHIVE<br>NORMALIZED</h2>
+  <p>ALL FRAGMENTS RECOVERED</p>
+  <p>MEMORY INTEGRITY RESTORED</p>
+  <p>CONNECTION STATUS: UNKNOWN</p>
+  <div class="progress-line" aria-hidden="true"></div>
+</div>
+<div id="lock" class="hidden" role="dialog" aria-live="polite">
+  <h2 id="lockTitle" data-text="SOFT LOCK">SOFT LOCK</h2>
+  <p id="lockMsg"></p>
+  <div class="small-label" id="lockCount">0 / 5</div>
+  <button class="btn" id="lockBtn">Reboot</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const accents=["--c1","--c2","--c3","--c4","--c5","--c6"];
+const puzzles=[
+{title:"The first name",prompt:"Fragment 01. A name, hidden by a simple shift.",artifact:`VHOI\nThe margin says: “Back three.”`,question:"What word was hidden?",answers:["self"],hints:["This is a Caesar cipher. Move every letter backward through the alphabet.","V becomes S. E becomes B. The answer is a word about identity."]},
+{title:"Inventory",prompt:"Fragment 02. Objects recovered from an unlabeled drawer.",artifact:`A  Photograph\nB  Key\nC  Ticket\nD  Mirror\n\n• The photograph is older than the ticket.\n• The key is older than the photograph.\n• The mirror was placed after the ticket.`,question:"Write the objects’ letters from oldest to newest.",answers:["bacd"],hints:["Begin with the object explicitly described as older than the photograph.","Key, photograph, ticket, mirror."]},
+{title:"The margin",prompt:"Fragment 03. The first letters survived the damage.",artifact:`I rubbed my name from the page.\nMemory makes a poor witness.\nAll that remains is a surface.\nGlass keeps only what it’s shown.\nEvery reflection is borrowed.`,question:"What word do the line beginnings spell?",answers:["image"],hints:["Read the first letter of every line, top to bottom.","Five letters. A mirror, a photograph, a memory: each one is this."]},
+{title:"Secondhand",prompt:"Fragment 04. The recording has been interrupted.",artifact:`-- . -- . -. - --- \nThe gaps mark the end of each letter.`,question:"What is the first word of the Latin phrase?",answers:["memento"],hints:["Dots and dashes: translate the marks as Morse code.","The first symbol is M. The word means “remember.”"]},
+{title:"The other face",prompt:"Fragment 05. Someone has written over the original description.",artifact:`I copy every movement.\nI return a face without keeping it.\nI show you a familiar stranger.\nI never speak first.`,question:"What am I?",answers:["mirror","a mirror","the mirror"],hints:["You meet this object when you look at your reflection.","It has six letters and shows you your own face."]},
+{title:"Missing pieces",prompt:"Fragment 06. A sequence was found on the back of the photograph.",artifact:`2, 3, 5, 8, 12, ?`,question:"What number comes next?",answers:["17"],hints:["Look at how much is added each time.","The increases are +1, +2, +3, +4. The next increase is +5."]},
+{title:"A borrowed voice",prompt:"Fragment 07. One sentence is written in reverse.",artifact:`I EM MA I`,question:"Read the sentence backward. What does it say?",answers:["i am me","iamme"],hints:["Reverse the order of the letters and spaces.","It is a short statement of identity: “I am me.”"]},
+{title:"The blank label",prompt:"Fragment 08. A label remains, but its vowels are gone.",artifact:`M _ M _ R Y\nA note below it reads: “What the mind keeps.”`,question:"Complete the missing word.",answers:["memory"],hints:["Fill in the vowels to make the word described by the note.","The word begins M-E-M and has six letters."]},
+{title:"The last reflection",prompt:"Fragment 09. A final instruction was scratched into the frame.",artifact:`When there is nobody else in the room,\nwho is left to answer?`,question:"What is the answer?",answers:["you","myself","me","i"],hints:["The question points back toward the person reading it.","It is the person on the other side of the screen."]},
+{title:"No title",prompt:"Fragment 10. The last card has no heading.",artifact:`I show you everything and keep nothing.\nI am the only one who looks just like you.\nI am silent, yet I copy your every move.\nYou only ever meet yourself when you meet me.`,question:"What am I?",answers:["mirror","the mirror","a mirror"],hints:["Who do you see when you look at yourself?","Six letters. It often hangs on a wall."]}
+];
+const seqLines=[
+["SIGNAL OVERRIDE","big",1],
+["This doesn’t end here.","big",2],
+["Four fragments were only the surface.","",3],
+["The archive is no longer under your control.","",4],
+["Someone kept the rest.","",5],
+["Ten fragments. Continue anyway.","big",0]
+];
+let progress=0,started=false,expanded=false,lockAt=0,lockDone=false,glitchTimer=0;const hintCount={};
+try{started=localStorage.getItem("sa_started")==="1";expanded=localStorage.getItem("sa_expanded")==="1";
+progress=Math.max(0,Math.min(10,Number(localStorage.getItem("sa_progress"))||0));lockAt=Number(localStorage.getItem("sa_lockAt"))||0;lockDone=localStorage.getItem("sa_lockDone")==="1";}catch(_){}
+if(expanded&&!lockAt&&!lockDone&&progress<9)lockAt=Math.min(9,Math.max(progress+1,5)+Math.floor(Math.random()*3));
+const total=()=>expanded?10:5;
+const norm=v=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+function save(){try{localStorage.setItem("sa_started",started?"1":"0");localStorage.setItem("sa_expanded",expanded?"1":"0");localStorage.setItem("sa_progress",String(progress));localStorage.setItem("sa_lockAt",String(lockAt));localStorage.setItem("sa_lockDone",lockDone?"1":"0");}catch(_){}}
+function build(){
+ $("#questions").innerHTML=puzzles.map((p,i)=>`
+ <section class="question hidden" id="q${i}" style="--accent:var(${accents[i%6]})">
+  <div class="question-head"><h2>${p.title}</h2><span class="counter" data-c="${i}"></span></div>
+  <p class="prompt">${p.prompt}</p>
+  <div class="artifact">${p.artifact}</div>
+  <div class="restored">FRAGMENT RESTORED</div>
+  <label class="ask" for="answer${i}">${p.question}</label>
+  <div class="answer-row">
+   <input id="answer${i}" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <button class="btn" data-check="${i}">Submit</button>
+   <button class="btn secondary" data-hint="${i}">Hint</button>
+  </div>
+  <div class="feedback" id="feedback${i}" aria-live="polite"></div>
+  <div class="hint" id="hint${i}" aria-live="polite"></div>
+ </section>`).join("");
+}
+const waiting=()=>progress===4&&!expanded;
+function render(scrollTo){
+ const t=total();
+ $("#hero").classList.toggle("hidden",started);
+ puzzles.forEach((_,i)=>{
+  const s=$(`#q${i}`),solved=i<progress;
+  const open=started&&i===progress&&progress<t&&!waiting();
+  s.classList.toggle("hidden",!solved&&!open);
+  s.classList.toggle("done",solved);
+  const inp=$(`#answer${i}`);inp.disabled=solved;if(solved)inp.value=puzzles[i].answers[0];
+  s.querySelector("[data-c]").textContent=`${String(i+1).padStart(2,"0")} / ${String(t).padStart(2,"0")}`;
+ });
+ $("#final").classList.toggle("hidden",progress<10);
+ $("#status").textContent=`${String(t).padStart(2,"0")} fragments / ${progress} restored`;
+ if(scrollTo!==undefined)setTimeout(()=>{(scrollTo==="final"?$("#final"):$(`#q${scrollTo}`))?.scrollIntoView({behavior:"smooth",block:"start"});},120);
+}
+function scramble(p,txt){
+ let k=0;const g="▓▒░#@%&/<>01";
+ const id=setInterval(()=>{
+  const s=txt.split("").map((ch,j)=>ch===" "||j<k?ch:g[Math.floor(Math.random()*g.length)]).join("");
+  p.textContent=s;p.dataset.text=s;k+=Math.ceil(txt.length/12);
+  if(k>txt.length){p.textContent=txt;p.dataset.text=txt;clearInterval(id);}
+ },45);
+}
+function playSequence(){
+ const box=$("#seqLines"),go=$("#seqGo");
+ box.innerHTML="";go.classList.add("hidden");$("#seq").classList.remove("hidden");
+ clearInterval(glitchTimer);
+ glitchTimer=setInterval(()=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const ps=box.querySelectorAll("p");if(!ps.length)return;
+  for(let k=0;k<2;k++){const p=ps[Math.floor(Math.random()*ps.length)];scramble(p,p.dataset.orig||p.textContent);}
+ },1100);
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ seqLines.forEach((l,n)=>{
+  setTimeout(()=>{
+   const p=document.createElement("p");p.textContent=l[0];p.dataset.text=l[0];p.dataset.orig=l[0];if(l[1])p.className=l[1];
+   p.style.color=`var(${accents[n%6]})`;box.appendChild(p);if(!reduce)scramble(p,l[0]);
+   if(n===seqLines.length-1)setTimeout(()=>go.classList.remove("hidden"),reduce?0:1200);
+  },reduce?0:n*1900);
+ });
+}
+$("#seqGo").addEventListener("click",()=>{
+ expanded=true;lockAt=5+Math.floor(Math.random()*4);lockDone=false;save();clearInterval(glitchTimer);$("#seq").classList.add("hidden");render(4);
+});
+function check(i){
+ if(!started||i!==progress||progress>=total())return;
+ const v=norm($(`#answer${i}`).value),fb=$(`#feedback${i}`);
+ if(puzzles[i].answers.map(norm).includes(v)){
+  fb.textContent="";progress++;save();
+  if(waiting()){render();document.body.classList.add("glitching");setTimeout(()=>{document.body.classList.remove("glitching");playSequence();},900);return;}
+  if(lockHit()){render();startLock();return;}
+  render(progress<10?progress:"final");
+  if(progress===10){celebrate();finishArchive();}
+ }else{
+  fb.textContent=v?"No match. Check the fragment and try again.":"Enter an answer first.";
+  fb.classList.add("bad");
+  const s=$(`#q${i}`);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
+ }
+}
+document.addEventListener("click",e=>{
+ const c=e.target.dataset.check,h=e.target.dataset.hint;
+ if(c!==undefined)check(Number(c));
+ if(h!==undefined){
+  const i=Number(h);hintCount[i]=(hintCount[i]||0)+1;
+  $(`#hint${i}`).textContent=`HINT ${Math.min(hintCount[i],2)} // ${puzzles[i].hints[Math.min(hintCount[i]-1,1)]}`;
+ }
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&e.target.matches(".answer-row input"))check(Number(e.target.id.replace("answer","")));
+});
+$("#enableAlerts").addEventListener("click",async()=>{
+  const status=$("#alertStatus");
+  if(!("Notification" in window)){
+   status.textContent="BROWSER NOTIFICATIONS ARE NOT SUPPORTED // IN-PAGE ALERT WILL BE USED";
+   return;
+  }
+  try{
+   const permission=await Notification.requestPermission();
+   status.textContent=permission==="granted"
+    ?"SYSTEM ALERTS ENABLED"
+    :permission==="denied"?"SYSTEM ALERTS BLOCKED // IN-PAGE ALERT WILL BE USED"
+    :"PERMISSION NOT SET // IN-PAGE ALERT WILL BE USED";
+  }catch(_){
+   status.textContent="SYSTEM ALERTS UNAVAILABLE // IN-PAGE ALERT WILL BE USED";
+  }
+});
+$("#start").addEventListener("click",()=>{
+ started=true;save();render(0);
+ if("Notification" in window && Notification.permission==="default"){
+  Notification.requestPermission().then(permission=>{
+   const status=$("#alertStatus");
+   if(status)status.textContent=permission==="granted"?"SYSTEM ALERTS ENABLED":"SYSTEM ALERTS NOT ENABLED // IN-PAGE ALERT WILL BE USED";
+  }).catch(()=>{});
+ }
+});
+$("#openLetter").addEventListener("click",()=>{$("#sealed").classList.add("hidden");$("#openedLetter").classList.remove("hidden");});
+$("#reset").addEventListener("click",()=>{
+ try{["sa_started","sa_expanded","sa_progress","sa_lockAt","sa_lockDone","sa_phase2_state","sa_phase2_complete"].forEach(k=>localStorage.removeItem(k));}catch(_){}
+ location.reload();
+});
+let endingStarted=false;
+function finishArchive(){
+ if(endingStarted)return;
+ endingStarted=true;
+ const black=document.createElement("div");
+ black.id="endingBlackout";
+ black.style.cssText="position:fixed;inset:0;z-index:59;background:#000;opacity:1";
+ document.body.appendChild(black);
+ document.body.style.overflow="hidden";
+
+ setTimeout(()=>{
+  black.remove();
+  const recovery=$("#recovery");
+  recovery.classList.remove("hidden");
+
+  setTimeout(()=>{
+   let notified=false;
+   try{
+    if("Notification" in window && Notification.permission==="granted"){
+     new Notification("SELF / ARCHIVE",{
+      body:"Someone is waiting upstairs.",
+      tag:"self-archive-final",
+      renotify:false
+     });
+     notified=true;
+    }
+   }catch(_){}
+
+   if(!notified){
+    const toast=document.createElement("div");
+    toast.setAttribute("role","status");
+    toast.style.cssText="position:fixed;z-index:80;top:18px;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));padding:16px 18px;border:1px solid #555;background:#242424;color:#fff;border-radius:14px;box-shadow:0 12px 40px #0009;font:14px/1.5 var(--sans)";
+    toast.innerHTML="<strong style='display:block;font:500 10px var(--mono);letter-spacing:.12em;margin-bottom:6px'>SELF / ARCHIVE</strong>Someone is waiting upstairs.";
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(),5000);
+   }
+
+   setTimeout(()=>{
+    recovery.classList.add("hidden");
+    document.body.style.overflow="";
+    render("final");
+    $("#final").classList.remove("hidden");
+   },1600);
+  },1800);
+ },1200);
+}
+function celebrate(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cv=$("#fx"),cx=cv.getContext("2d"),sc=devicePixelRatio||1;
+ cv.width=innerWidth*sc;cv.height=innerHeight*sc;cx.scale(sc,sc);
+ const cols=["#ff2e93","#00e5ff","#ffd600","#6dff5a","#ff7a1a","#a066ff"];
+ const ps=Array.from({length:120},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.45,s:4+Math.random()*7,v:2+Math.random()*3,d:(Math.random()-.5)*2,r:Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+ let f=0;
+ (function draw(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  ps.forEach(p=>{p.y+=p.v;p.x+=p.d+Math.sin(p.y/35);p.r+=.05;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.5);cx.restore();});
+  if(++f<240)requestAnimationFrame(draw);else cx.clearRect(0,0,innerWidth,innerHeight);
+ })();
+}
+(function(){
+ const cv=$("#bg"),cx=cv.getContext("2d"),cols=["#7b34d6","#3f8aa3","#b0509f"];
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const shape=[[0,0],[26,-5],[5,12],[32,7],[10,25]];
+ let W,H,P=[];
+ function trace(){cx.beginPath();shape.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));}
+ function init(){
+  const s=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*s;cv.height=H*s;cx.setTransform(s,0,0,s,0,0);
+  const n=Math.min(70,Math.round(W*H/9000));
+  P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()-.5)*1.4,k:.8+Math.random()*.9,c:cols[Math.floor(Math.random()*3)],vx:.12+Math.random()*.22,vy:.08+Math.random()*.18,vr:(Math.random()-.5)*.003}));
+  if(reduce)draw();
+ }
+ function draw(){
+  cx.clearRect(0,0,W,H);
+  for(const p of P){
+   if(!reduce){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.x>W+60)p.x=-60;if(p.y>H+60)p.y=-60;}
+   cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.scale(p.k,p.k);
+   cx.lineJoin="miter";cx.lineWidth=5;cx.globalAlpha=.6;
+   cx.save();cx.translate(3,3);cx.strokeStyle="rgba(255,255,255,.28)";trace();cx.stroke();cx.restore();
+   cx.strokeStyle=p.c;trace();cx.stroke();cx.restore();
+  }
+  if(!reduce)requestAnimationFrame(draw);
+ }
+ addEventListener("resize",()=>{init();});
+ init();if(!reduce)requestAnimationFrame(draw);
+})();
+function lockHit(){return !!lockAt&&!lockDone&&progress===lockAt;}
+function startLock(){
+ const L=$("#lock"),b=$("#lockBtn"),c=$("#lockCount"),m=$("#lockMsg"),t=$("#lockTitle");
+ const msgs=["NO RESPONSE.","AGAIN.","IT’S LISTENING.","ALMOST."];
+ const base="The archive has frozen. Press the button 5 times to force a reboot.";
+ let n=0;
+ const move=()=>{b.style.left=(25+Math.random()*50)+"%";b.style.top=(52+Math.random()*30)+"%";};
+ L.classList.remove("hidden");m.textContent=base;c.textContent="0 / 5";move();
+ const timer=setInterval(()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;scramble(t,"SOFT LOCK");if(n===0||Math.random()<.4)scramble(m,m.dataset.orig||base);},1300);
+ m.dataset.orig=base;
+ b.onclick=()=>{
+  n++;c.textContent=n+" / 5";
+  if(n>=5){
+   clearInterval(timer);lockDone=true;save();L.classList.add("hidden");
+   document.body.classList.add("glitching");setTimeout(()=>document.body.classList.remove("glitching"),900);
+   render(progress);return;
+  }
+  m.dataset.orig=msgs[n-1];m.textContent=msgs[n-1];scramble(m,msgs[n-1]);move();
+ };
+}
+build();render();
+// If the browser already saved a completed run, replay the final transition on load.
+// This matters when the site is updated after the player has already solved question 10.
+if(started&&progress>=10){
+  // Phase 2 takes over unfinished runs; completed Phase 2 runs use the original ending.
+  try{if(localStorage.getItem("sa_phase2_complete")==="1")finishArchive();}catch(_){}
+}else if(started&&waiting()){
+  playSequence();
+}else if(started&&lockHit()){
+  startLock();
+}
+</script>
+<script src="phase2.js"></script>
+</body>
+</html>
