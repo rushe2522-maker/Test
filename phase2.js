@@ -134,11 +134,17 @@
       $("#p2Play").textContent=`Replay clip (${state.plays}/2)`;
       if(state.plays>=2)$("#p2Play").disabled=true;
       try{
-        // Wait for metadata so we know duration
-        if(audio.readyState < 1){
-          await new Promise((res,rej)=>{ audio.onloadedmetadata=res; audio.onerror=rej; setTimeout(res,3000); });
+        // Ensure metadata is available so we can seek into the full track
+        if(!(audio.duration > 0)){
+          audio.load();
+          await new Promise((res)=>{
+            const done=()=>{audio.removeEventListener("loadedmetadata",done);audio.removeEventListener("error",done);res();};
+            audio.addEventListener("loadedmetadata",done);
+            audio.addEventListener("error",done);
+            setTimeout(done,4000);
+          });
         }
-        const dur = audio.duration || 180;
+        const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : 180;
         // Pick / reuse a random start time (leave room for the clip)
         const maxStart = Math.max(5, dur - CLIP_SECONDS - 5);
         if(state.clipStarts[i] === undefined){
@@ -147,7 +153,13 @@
         }
         const start = state.clipStarts[i];
         stopClip();
-        audio.currentTime = start;
+        // Seek, then play once the browser has reached the target time
+        await new Promise((res)=>{
+          const onSeeked=()=>{audio.removeEventListener("seeked",onSeeked);res();};
+          audio.addEventListener("seeked",onSeeked);
+          try{ audio.currentTime = start; }catch(_){ res(); }
+          setTimeout(res,800);
+        });
         await audio.play();
         stopTimer = setTimeout(()=>{ try{audio.pause();}catch(_){} }, CLIP_SECONDS * 1000);
       }catch(e){
@@ -217,10 +229,14 @@
     state.route=null;save();
     try{localStorage.setItem(completeKey,"1");}catch(_){}
     hide();
-    if(typeof window.startPhase3==="function") window.startPhase3(originalFinish);
-    else if(typeof originalFinish==="function") originalFinish();
+    // Prefer Phase 3/4 examination when available; fall through to the original ending otherwise.
+    if(typeof window.startPhase3==="function") window.startPhase3(window.__saOriginalFinish || originalFinish);
+    else if(typeof (window.__saOriginalFinish || originalFinish)==="function") (window.__saOriginalFinish || originalFinish)();
     else { $("#final")?.classList.remove("hidden"); }
   }
+  // Preserve the real ending function before we overwrite the global hook.
+  // Phase 3/4 (and any resume-after-refresh path) must call this, not startHijack.
+  window.__saOriginalFinish = originalFinish || window.__saOriginalFinish || null;
   // Replace the original completion hook: the old ending now waits until a route is complete.
   window.finishArchive = startHijack;
   // Reset the phase-two progress along with the original reset button.
@@ -232,5 +248,10 @@
     const black=$("#endingBlackout"); if(black)black.remove();
     document.body.style.overflow="";
   }
-  try { if(localStorage.getItem("sa_phase2_complete")!=="1" && localStorage.getItem("sa_started")==="1" && Number(localStorage.getItem("sa_progress"))>=10) startHijack(); } catch(_) {}
+  // Only start Path A/B if Phase 2 is incomplete AND Phase 3/4 is not already finished.
+  try {
+    const p2done = localStorage.getItem("sa_phase2_complete")==="1";
+    const examDone = localStorage.getItem("sa_exam_complete_v1")==="1";
+    if(!p2done && !examDone && localStorage.getItem("sa_started")==="1" && Number(localStorage.getItem("sa_progress"))>=10) startHijack();
+  } catch(_) {}
 })();

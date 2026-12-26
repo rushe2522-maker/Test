@@ -98,10 +98,11 @@
   function renderGame(){
     const g=state.game;
     if(g==="reboot"){
-      state.gameData={clicks:0,target:5+Math.floor(state.idx/6)};save();
-      gameShell("SYSTEM REBOOT",`The moving control must be activated ${state.gameData.target} times.`,'<div class="moving" id="saMove"><button class="action primary" id="saMovingBtn">REBOOT</button></div><p class="muted" id="saGameCount">0 / 5</p>');
+      const target=5+Math.floor(state.idx/6);
+      state.gameData={clicks:0,target};save();
+      gameShell("SYSTEM REBOOT",`The moving control must be activated ${target} times.`,`<div class="moving" id="saMove"><button class="action primary" id="saMovingBtn">REBOOT</button></div><p class="muted" id="saGameCount">0 / ${target}</p>`);
       const area=$("#saMove"),btn=$("#saMovingBtn");function move(){const x=Math.max(0,Math.random()*(area.clientWidth-115)),y=Math.max(0,Math.random()*(area.clientHeight-55));btn.style.left=x+"px";btn.style.top=y+"px";}
-      move();btn.onclick=()=>{state.gameData.clicks++;$("#saGameCount").textContent=state.gameData.clicks+" / 5";if(state.gameData.clicks>=state.gameData.target)finishGame();else move();};
+      move();btn.onclick=()=>{state.gameData.clicks++;$("#saGameCount").textContent=state.gameData.clicks+" / "+state.gameData.target;if(state.gameData.clicks>=state.gameData.target)finishGame();else move();};
     } else if(g==="memory"){
       const seq=Array.from({length:Math.min(7,3+Math.floor(state.idx/4))},()=>Math.floor(Math.random()*4));state.gameData={seq,step:0,showing:true};save();
       gameShell("MEMORY FRAGMENT","Memorize the sequence, then repeat it.",`<div class="symbol" id="saSequence">${seq.map(x=>"◆●▲■"[x]).join(" ")}</div><button class="action primary" id="saReveal">I'M READY</button><div class="gameGrid" id="saMemBtns" style="display:none">${["◆","●","▲","■"].map((s,i)=>`<button class="choice" data-v="${i}">${s}</button>`).join("")}</div>`);
@@ -113,7 +114,7 @@
       $("#saExamPanel").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(Number(b.dataset.v)===target)finishGame();else failOrSkip();});
     } else if(g==="windows"){
       const target=Math.floor(Math.random()*4);state.gameData={target};save();
-      gameShell("WINDOW OVERLOAD","Close the four false alerts. Leave the archive's real notice untouched.",`<div>${["CACHE ERROR","ARCHIVE NOTICE","MEMORY FAULT","INDEX FAILURE"].map((s,i)=>`<div class="window"><span>${s}</span>${i===target?'<b>KEEP</b>':`<button class="action" data-v="${i}">CLOSE</button>`}</div>`).join("")}</div>`);
+      gameShell("WINDOW OVERLOAD","Close the three false alerts. Leave the archive's real notice untouched.",`<div>${["CACHE ERROR","ARCHIVE NOTICE","MEMORY FAULT","INDEX FAILURE"].map((s,i)=>`<div class="window"><span>${s}</span>${i===target?'<b>KEEP</b>':`<button class="action" data-v="${i}">CLOSE</button>`}</div>`).join("")}</div>`);
       $("#saExamPanel").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{b.closest(".window").remove();if(!$("#saExamPanel [data-v]"))finishGame();});
     }
   }
@@ -123,16 +124,19 @@
     $("#saFinal").onclick=()=>{
       try{localStorage.removeItem(STORE);}catch(_){}
       $("#saExam")?.remove();document.body.style.overflow="";
-      if(typeof finishOriginal==="function")finishOriginal();
+      // Always prefer the real original ending stored by phase2 (not the Path A/B hijack).
+      const end = finishOriginal || window.__saOriginalFinish;
+      if(typeof end==="function") end();
       else $("#final")?.classList.remove("hidden");
     };
   }
   window.startPhase3 = begin;
   // Phase 2 completion resumes this extension after refresh; the final reveal stays locked
   // until both randomized examinations are complete.
+  // IMPORTANT: pass the preserved original ending — never window.finishArchive (that is Path A/B).
   try{
     if(localStorage.getItem("sa_phase2_complete")==="1" && localStorage.getItem("sa_started")==="1" && localStorage.getItem(DONE)!=="1"){
-      begin(window.finishArchive);
+      begin(window.__saOriginalFinish || null);
     }
   }catch(_){}
   $("#reset")?.addEventListener("click",()=>{try{localStorage.removeItem(STORE);localStorage.removeItem(DONE);}catch(_){}});
